@@ -3485,6 +3485,8 @@ class GPUModelRunner(
             record_function_or_nullcontext("gpu_model_runner: forward"),
             self.maybe_get_kv_connector_output(scheduler_output) as kv_connector_output,
         ):
+            import nvtx
+            rng = nvtx.start_range(message=f"[model_forward] num_tokens = {num_tokens_padded}")
             model_output = self._model_forward(
                 input_ids=input_ids,
                 positions=positions,
@@ -3492,6 +3494,7 @@ class GPUModelRunner(
                 inputs_embeds=inputs_embeds,
                 **model_kwargs,
             )
+            nvtx.end_range(rng)
 
         with record_function_or_nullcontext("gpu_model_runner: postprocess"):
             if self.use_aux_hidden_state_outputs:
